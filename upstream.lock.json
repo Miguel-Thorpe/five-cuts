@@ -1,0 +1,16 @@
+{
+  "note": "Upstream tools are installed next to this kit at the commit pinned here. Their code is never copied into this repository. Read on 2026-12-04.",
+  "upstreams": [
+    {"name": "hyperframes", "repo": "heygen-com/hyperframes", "commit": "f78cea8ed938", "license": "Apache-2.0", "role": "captions and motion graphics rendered from HTML", "status": "use", "install": "npx skills add heygen-com/hyperframes"},
+    {"name": "ghost-editor", "repo": "kurbaitaev/ghost-editor", "commit": "68584c7f4eb7", "license": "MIT", "role": "best take of each line, 19 finished reel styles", "status": "use", "install": "git clone into ~/.claude/skills/ghost-editor, then its docs/INSTALL.md"},
+    {"name": "herk-edit-kit", "repo": "nateherkai/herk-edit-kit", "commit": "10511e5af86f", "license": "MIT", "role": "transcript-driven cuts, motion-graphics cards, editing playbook", "status": "use", "install": "git clone, then its README"},
+    {"name": "openfilm", "repo": "openfilm/openfilm", "commit": "a097e440f3c1", "license": "MIT", "role": "live timeline and subtitle editor for hand touch-ups", "status": "optional", "install": "npx skills add openfilm/openfilm"},
+    {"name": "lemo-opuscar", "repo": "lemomo-ai/lemo-opuscar", "commit": "439b98af08b0", "license": "custom, several licenses (see its LICENSES folder)", "role": "code-made film styles for launch and demo films", "status": "optional, never bundled", "install": "claude plugin marketplace add lemomo-ai/lemo-opuscar"},
+    {"name": "OpenMontage", "repo": "OpenMontageInc/OpenMontage", "commit": "ba0f204eabf9", "license": "AGPL-3.0", "role": "full agentic production system", "status": "not used: copyleft, heavy, overlaps the tools above", "install": ""},
+    {"name": "openvid", "repo": "CristianOlivera1/openvid", "commit": "3cf6c8ab3687", "license": "PolyForm Noncommercial 1.0.0", "role": "browser app for product demo recordings", "status": "not used: the license bars commercial use", "install": ""},
+    {"name": "earshot", "repo": "Leonxlnx/earshot", "commit": "7a7f7c5c70d4", "license": "none published", "role": "sound effects made in code", "status": "not used until the author publishes a license", "install": ""},
+    {"name": "argo", "repo": "shreyaskarnik/argo", "commit": "5f715496522c", "license": "none published", "role": "Playwright scripts to product demo videos", "status": "not used until the author publishes a license", "install": ""},
+    {"name": "explainroo", "repo": "vincentsch/explainroo", "commit": "5dbd3af80c27", "license": "none published", "role": "explainer and product demo videos with a local voice", "status": "not used until the author publishes a license", "install": ""},
+    {"name": "video-director", "repo": "win4r/video-director", "commit": "4ea7a14f5ef1", "license": "none published", "role": "directing and quality checks for code-rendered video", "status": "not used until the author publishes a license", "install": ""}
+  ]
+}
