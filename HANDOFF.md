@@ -4,7 +4,7 @@
 
 Version 0.2 on `main`. One raw take in, up to five hook-test cuts out, with offline word-level transcription, cuts on word timestamps and on silence the audio shows, frame-aligned cuts, captions, cold opens, an optional seam sound, an optional quality check and a test sheet.
 
-- Tests: `python3 -m unittest discover -s tests` (19 tests, all pass).
+- Tests: `python3 -m unittest discover -s tests` (26 tests, all pass).
 - Real-footage proof: an iPhone roof clip with a synthetic voice, rendered end to end on 2026-12-10 (three variants: plain, auto cold open, named cold open). Numbers are in the commit message and the session notes.
 - Review: Fable 5.2 and Codex Astra reviewed the same diff independently; every finding either was fixed and covered by a test, or is listed under "Open" below.
 
@@ -24,7 +24,7 @@ Version 0.2 on `main`. One raw take in, up to five hook-test cuts out, with offl
 
 ## Open
 
-- The quality check (video-director) and the earshot sound are not installed in this checkout: the Mac sat under the 25 GB disk floor on 2026-12-10, so `setup.sh` refused. Free disk, then run `bash setup.sh --with video-director --with earshot --deps`.
+- The quality check (video-director) and the earshot sound are not installed in this checkout: the Mac sat under the 25 GB disk floor on 2026-12-10, so `setup.sh` refused. Free disk, then run `bash setup.sh --all --deps` (every pinned tool; the minimum for QA and sound is `--with video-director --with earshot --deps`).
 - Tested end to end only on a 21 s take with a synthetic voice (`examples/make_speech_clip.sh`): three cuts, QA exit 0 with no FAIL, -14.2 to -14.4 LUFS. The first real take is Miguel's recording on 2026-12-11.
 - Silence is anything under `--noise-db` (-32 dBFS) for 0.45 s. A very quiet mic could have soft speech under that and lose it (Fable review, low). If a take sounds clipped, rerun with `--noise-db -40`; a later fix could set the threshold from the take's measured loudness.
 - Repo invites for Miguel's and Josh's Emprise emails need the repo owner signed in to GitHub (Settings, Collaborators, Add people, Read).
