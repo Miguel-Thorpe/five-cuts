@@ -3,3 +3,5 @@ out/
 examples/test-take.mp4
 __pycache__/
 .DS_Store
+.venv/
+examples/speech-take.mp4

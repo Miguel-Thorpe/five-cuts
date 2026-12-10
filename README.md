@@ -2,37 +2,42 @@
 
 Paste one raw talking-head take into Claude Code. Get back five finished vertical cuts, each with a different hook, plus a sheet for testing which hook wins.
 
-Working name. Status on 2026-12-04: version 0.1. The core is tested on a synthetic take. No real recording has gone through it yet.
+Working name. Status on 2026-12-10: version 0.2. Transcription, word-level cuts, captions and cold opens are automatic and run offline. Tested on real iPhone footage with a synthetic voice over it. No real spoken take has gone through it yet; the first is planned for 2026-12-11.
 
 ## What works today
 
-`scripts/five_cuts.py` needs only ffmpeg and Python 3:
+`scripts/five_cuts.py` needs ffmpeg and Python 3. Transcription adds a small local model: `bash setup.sh --with transcribe` downloads it once (about 480 MB), and after that nothing goes over the network. If transcription fails, the cut falls back to silence detection and says so.
 
 | Step | What it does |
 |---|---|
-| Cut | Finds pauses longer than 0.45 seconds and removes them, keeping 0.12 seconds of air around each phrase |
+| Transcribe | faster-whisper `small.en`, on this Mac, offline and free, with a time for every word. Your own names and terms in `examples/vocab.txt` help it spell them |
+| Cut | By words and by what the audio shows as silent: closes pauses over 0.3 seconds to about 0.2, drops um, uh, er, ah, hmm and mm only where a pause sits on both sides (one that runs into the next word stays, so no word gets clipped), starts within 0.1 seconds of the first word and leaves the last word room to finish. Every cut lands on a frame edge, so the lips stay on the voice. Without a transcript it falls back to silence detection |
 | Frame | Crops to 1080 by 1920 at 30 frames a second |
 | Grade | A light lift in contrast and saturation |
-| Level | Loudness set to -14 LUFS |
-| Hook | Burns each variant's hook on screen for the first 3.5 seconds, inside the platform safe zone |
+| Level | -14 LUFS, true peak at or under -1.5 dBTP on the finished file |
+| Captions | Automatic: 1 to 3 words, split where a phrase ends, fillers left out, in one dark box, hard swap, wrapped to stay inside the safe zone. `--caption-y` moves them if they touch the mouth or chin |
+| Hook | Burns each variant's hook on screen for the first 3.5 seconds |
+| Cold open | Plays a line from later in the take first: give the words (`cold_open_text`) or let it pick whole sentences (`"auto"`). Its captions show only its own words |
+| Recorded hook | Optional: puts a separately recorded hook take in front, transcribed and captioned too |
 | Series tag | Keeps a small tag on screen, for example "Day 1 of 180" |
-| Call to action | Optional text over the last 4 seconds |
-| Cold open | Optional: plays a chosen span of the body first |
-| Recorded hook | Optional: puts a separately recorded hook take in front |
-| Captions | Burns a `.srt` you supply |
+| Call to action | Optional text over the last 4 seconds; a note prints when it is not something you say at the end |
+| Sound | Optional `--sfx`: one soft sound where the picture jumps, never on every cut; the mix is leveled again after the sound goes in |
+| Quality check | With video-director installed: measures every cut (first frame, flashes, freezes, loudness, true peak) and writes the verdict to `manifest.json` |
 | Test sheet | Writes `manifest.json` and `ab-test.csv`, one row per cut |
+
+The editing rules behind these numbers, from Nate Herk's playbook and the Dec 4 checklist, are in `docs/EDITING-RULES.md`.
 
 ## What does not work yet
 
-- **Captions and cold opens need a transcript.** The kit does not transcribe. Install Whisper, or export captions from your editor, and pass the file with `--srt`.
-- **No motion graphics, B-roll, music or sound effects** in the core. Those come from the optional tools below.
-- **No posting or scheduling.** The kit writes the test sheet. You post, or your scheduler does.
-- The Claude skill in `skill/SKILL.md` has not been tested under pressure.
+- **No real spoken take tested.** The first real recording is the real test.
+- **The quality check and the earshot sound wait on disk space.** `setup.sh` refuses any install that would leave under 25 GB free, and this Mac sat just under that on 2026-12-10. Both skip with one line until installed.
+- **No motion graphics, B-roll or music** in the core. Those come from the tools below, by hand.
+- **No posting or scheduling.** The kit writes the test sheet. You post.
 
 ## Use it
 
 ```bash
-bash setup.sh
+bash setup.sh --with transcribe
 ```
 
 ```bash
@@ -41,27 +46,26 @@ python3 scripts/five_cuts.py --in my-take.mp4 --hooks examples/hooks.example.jso
 
 To use it from Claude Code, copy `skill/` to `~/.claude/skills/five-cuts/`, then paste a video and ask for an edit.
 
-To check your install without a recording:
+To check your install with a spoken test clip (macOS `say`):
 
 ```bash
-bash examples/make_test_clip.sh examples/test-take.mp4 && python3 scripts/five_cuts.py --in examples/test-take.mp4 --hooks examples/hooks.example.json --out out/test
+bash examples/make_speech_clip.sh examples/speech-take.mp4 && python3 scripts/five_cuts.py --in examples/speech-take.mp4 --hooks examples/hooks.example.json --out out/test
 ```
 
 ## The tools it stands on
 
-This kit installs other people's tools beside itself. It never copies their code. `upstream.lock.json` pins each one to a commit and records its license. Details and reasons are in `docs/UPSTREAMS-AND-LICENSES.md`.
+`upstream.lock.json` pins every outside tool to a full commit. `bash setup.sh --all` installs all eleven into `vendor/` (git-ignored) as sparse clones without their demo media; add `--deps` for each tool's own dependencies where it has a one-line install. Details are in `docs/UPSTREAMS-AND-LICENSES.md`.
 
-| Tool | License | Role | Verdict |
-|---|---|---|---|
-| heygen-com/hyperframes | Apache-2.0 | Captions and motion graphics from HTML | Use |
-| kurbaitaev/ghost-editor | MIT | Best take of each line, 19 reel styles | Use |
-| nateherkai/herk-edit-kit | MIT | Transcript cuts, motion cards, editing playbook | Use |
-| openfilm/openfilm | MIT | Live timeline editor for hand edits | Optional |
-| lemomo-ai/lemo-opuscar | Custom | Film styles for launch and demo films | Optional, never bundled |
-| OpenMontageInc/OpenMontage | AGPL-3.0 | Full production system | Not used |
-| CristianOlivera1/openvid | PolyForm Noncommercial | Demo recorder | Not used |
-| earshot, argo, explainroo, video-director | None published | Sound, demos, directing | Not used until licensed |
-
-## License
-
-Not chosen yet. Until a license file is added, all rights are reserved by the author.
+| Tool | Status in five-cuts |
+|---|---|
+| win4r/video-director | Wired: the quality check on every cut |
+| nateherkai/herk-edit-kit | Wired: its rules are in `docs/EDITING-RULES.md` and the caption style |
+| Leonxlnx/earshot | Wired: `--sfx earshot` |
+| heygen-com/hyperframes | Installed: motion-graphic cards, by hand |
+| kurbaitaev/ghost-editor | Installed: best take of each line, by hand |
+| openfilm/openfilm | Installed: timeline touch-ups and a music bed, by hand |
+| OpenMontageInc/OpenMontage | Installed: reference reading |
+| CristianOlivera1/openvid | Installed: product-demo inserts, by hand |
+| shreyaskarnik/argo | Installed: site or app demo inserts, by hand |
+| lemomo-ai/lemo-opuscar | Reference only |
+| vincentsch/explainroo | Reference only |

@@ -1,16 +1,177 @@
 {
-  "note": "Upstream tools are installed next to this kit at the commit pinned here. Their code is never copied into this repository. Read on 2026-12-04.",
+  "note": "Every outside tool is installed into vendor/ (git-ignored) at the full commit pinned here, as a sparse partial clone that never downloads the demo media. bash setup.sh --all installs the source of all of them; --deps also installs a tool's own dependencies. Licenses were read from each repository at the pinned commit on 2026-12-10. Miguel ruled on 2026-12-10 that the licenses do not block internal use.",
   "upstreams": [
-    {"name": "hyperframes", "repo": "heygen-com/hyperframes", "commit": "f78cea8ed938", "license": "Apache-2.0", "role": "captions and motion graphics rendered from HTML", "status": "use", "install": "npx skills add heygen-com/hyperframes"},
-    {"name": "ghost-editor", "repo": "kurbaitaev/ghost-editor", "commit": "68584c7f4eb7", "license": "MIT", "role": "best take of each line, 19 finished reel styles", "status": "use", "install": "git clone into ~/.claude/skills/ghost-editor, then its docs/INSTALL.md"},
-    {"name": "herk-edit-kit", "repo": "nateherkai/herk-edit-kit", "commit": "10511e5af86f", "license": "MIT", "role": "transcript-driven cuts, motion-graphics cards, editing playbook", "status": "use", "install": "git clone, then its README"},
-    {"name": "openfilm", "repo": "openfilm/openfilm", "commit": "a097e440f3c1", "license": "MIT", "role": "live timeline and subtitle editor for hand touch-ups", "status": "optional", "install": "npx skills add openfilm/openfilm"},
-    {"name": "lemo-opuscar", "repo": "lemomo-ai/lemo-opuscar", "commit": "439b98af08b0", "license": "custom, several licenses (see its LICENSES folder)", "role": "code-made film styles for launch and demo films", "status": "optional, never bundled", "install": "claude plugin marketplace add lemomo-ai/lemo-opuscar"},
-    {"name": "OpenMontage", "repo": "OpenMontageInc/OpenMontage", "commit": "ba0f204eabf9", "license": "AGPL-3.0", "role": "full agentic production system", "status": "not used: copyleft, heavy, overlaps the tools above", "install": ""},
-    {"name": "openvid", "repo": "CristianOlivera1/openvid", "commit": "3cf6c8ab3687", "license": "PolyForm Noncommercial 1.0.0", "role": "browser app for product demo recordings", "status": "not used: the license bars commercial use", "install": ""},
-    {"name": "earshot", "repo": "Leonxlnx/earshot", "commit": "7a7f7c5c70d4", "license": "none published", "role": "sound effects made in code", "status": "not used until the author publishes a license", "install": ""},
-    {"name": "argo", "repo": "shreyaskarnik/argo", "commit": "5f715496522c", "license": "none published", "role": "Playwright scripts to product demo videos", "status": "not used until the author publishes a license", "install": ""},
-    {"name": "explainroo", "repo": "vincentsch/explainroo", "commit": "5dbd3af80c27", "license": "none published", "role": "explainer and product demo videos with a local voice", "status": "not used until the author publishes a license", "install": ""},
-    {"name": "video-director", "repo": "win4r/video-director", "commit": "4ea7a14f5ef1", "license": "none published", "role": "directing and quality checks for code-rendered video", "status": "not used until the author publishes a license", "install": ""}
+    {
+      "name": "hyperframes",
+      "repo": "heygen-com/hyperframes",
+      "commit": "f78cea8ed93844ee915fe077cbf29fe55180a019",
+      "license": "Apache-2.0",
+      "role": "captions and motion graphics rendered from HTML",
+      "status": "installed: skills read by hand for motion-graphic cards",
+      "sparse": [
+        "/skills/",
+        "/LICENSE",
+        "/README.md",
+        "/CLAUDE.md"
+      ],
+      "deps": "npx --yes hyperframes@0.10.15 telemetry disable",
+      "deps_mb": 800
+    },
+    {
+      "name": "ghost-editor",
+      "repo": "kurbaitaev/ghost-editor",
+      "commit": "68584c7f4eb73690bb9f5b63c4039149222f16fc",
+      "license": "MIT",
+      "role": "best take of each line, face tracking for reframing, 19 finished reel styles",
+      "status": "installed: by hand when a take has several tries of a line",
+      "sparse": [
+        "/*",
+        "!/docs/media/"
+      ],
+      "deps": "bash vendor/ghost-editor/doctor.sh",
+      "deps_mb": 300
+    },
+    {
+      "name": "herk-edit-kit",
+      "repo": "nateherkai/herk-edit-kit",
+      "commit": "10511e5af86fc47756ea89803b397422e2d89284",
+      "license": "MIT, plus a use-permission note",
+      "role": "Nate Herk's editing playbook: what he does not want, cut and caption rules",
+      "status": "wired: rules folded into five-cuts (docs/EDITING-RULES.md and the caption style)",
+      "sparse": [
+        "/*",
+        "!/video-projects/",
+        "!/examples/showcase/"
+      ],
+      "deps": null,
+      "deps_mb": 0
+    },
+    {
+      "name": "openfilm",
+      "repo": "openfilm/openfilm",
+      "commit": "a097e440f3c1b34f89f63887a2bdb095526eca80",
+      "license": "MIT",
+      "role": "timeline editor for hand touch-ups, free CC0 music and sound search",
+      "status": "installed: by hand when a cut needs a fix or a music bed",
+      "sparse": [
+        "/*",
+        "!/docs/",
+        "!/e2e/"
+      ],
+      "deps": null,
+      "deps_mb": 200
+    },
+    {
+      "name": "lemo-opuscar",
+      "repo": "lemomo-ai/lemo-opuscar",
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "license": "mixed: MIT code, CC BY-NC docs, CC BY films",
+      "role": "code-made film styles; DIRECTOR.md sound and rhythm rules",
+      "status": "reference: rules reading only, nothing in it edits a talking-head take",
+      "sparse": [
+        "/core/",
+        "/tools/",
+        "/plugin/",
+        "/DIRECTOR.md",
+        "/TECHNIQUE.md",
+        "/LICENSE",
+        "/LICENSES/",
+        "/requirements*.txt",
+        "/package.json"
+      ],
+      "deps": null,
+      "deps_mb": 200
+    },
+    {
+      "name": "OpenMontage",
+      "repo": "OpenMontageInc/OpenMontage",
+      "commit": "ba0f204eabf9e9e7ecbc7ad2f14a0c4988e39745",
+      "license": "AGPL-3.0",
+      "role": "agentic production system; talking-head stage prompts, silence cutter, reframe and visual QA",
+      "status": "installed: reference reading; needs Node 24.22.1 or newer before its own setup",
+      "sparse": [
+        "/*",
+        "!/.agents/",
+        "!/assets/",
+        "!/docs/images/",
+        "!/tests/"
+      ],
+      "deps": null,
+      "deps_mb": 800
+    },
+    {
+      "name": "openvid",
+      "repo": "CristianOlivera1/openvid",
+      "commit": "3cf6c8ab3687498d95b56ffc60af3c1882fba12b",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "role": "browser app for product demo recordings with zoom and frames",
+      "status": "installed: by hand for a product-demo insert; needs pnpm",
+      "sparse": [
+        "/*",
+        "!/public/videos/"
+      ],
+      "deps": null,
+      "deps_mb": 900
+    },
+    {
+      "name": "earshot",
+      "repo": "Leonxlnx/earshot",
+      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+      "license": "MIT",
+      "role": "sound effects made in code, offline",
+      "status": "wired: five_cuts.py --sfx earshot renders one soft paper slide and places it only where the picture jumps (cold-open and hook-clip seams); the earshot call is untested until it is installed",
+      "sparse": [
+        "/*",
+        "!/eval/",
+        "!/tests/",
+        "!/docs/"
+      ],
+      "deps": "uv tool install --python 3.12 \"earshot @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97\"",
+      "deps_mb": 350
+    },
+    {
+      "name": "argo",
+      "repo": "shreyaskarnik/argo",
+      "commit": "5f715496522c4e682f4dc4aeffae5528e866ad5e",
+      "license": "MIT",
+      "role": "Playwright scripts to product demo videos, 9:16 export",
+      "status": "installed: by hand for a site or app demo insert",
+      "sparse": [
+        "/*",
+        "!/videos/",
+        "!/tests/"
+      ],
+      "deps": null,
+      "deps_mb": 700
+    },
+    {
+      "name": "explainroo",
+      "repo": "vincentsch/explainroo",
+      "commit": "5dbd3af80c278d3646afd0da0a4e524032cf52d8",
+      "license": "MIT",
+      "role": "faceless explainer videos with a local voice",
+      "status": "reference: makes explainers from nothing, not edits of a take",
+      "sparse": [
+        "/*",
+        "!/test/",
+        "!/docs/media/"
+      ],
+      "deps": null,
+      "deps_mb": 0
+    },
+    {
+      "name": "video-director",
+      "repo": "win4r/video-director",
+      "commit": "4ea7a14f5ef164587c39447387d270cd56a5c88b",
+      "license": "MIT",
+      "role": "measures a finished cut: hook text size, frame 0, flashes, freezes, loudness, silences",
+      "status": "wired: five_cuts.py runs qa_video.py on every cut and writes the verdict to manifest.json",
+      "sparse": [
+        "/video-director/",
+        "/LICENSE"
+      ],
+      "deps": "uv pip install --python .venv/bin/python numpy pillow",
+      "deps_mb": 15
+    }
   ]
 }

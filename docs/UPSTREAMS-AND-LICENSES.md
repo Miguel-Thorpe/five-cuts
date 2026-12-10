@@ -1,40 +1,35 @@
-# Upstream tools and their licenses
+# Outside tools
 
-Read from each repository on GitHub on 2026-12-04. Star counts and licenses change; check again before a public release. This is a plain reading of the license files, not legal advice.
+Every tool below is pinned to a full commit in `upstream.lock.json`. `bash setup.sh --all` installs each into `vendor/` (git-ignored) as a sparse partial clone that skips its demo videos and test media; `--deps` adds a tool's own dependencies where it has a one-line install. The script refuses any install that would leave the disk under 25 GB free (`FIVE_CUTS_DISK_FLOOR_GB` changes the floor).
 
-## Why this kit does not merge the repositories
+Licenses were read from each repository at the pinned commit on 2026-12-10. Miguel ruled the same day that the licenses do not block using these tools internally. Two of them still carry conditions worth knowing:
 
-The request was one repository that holds all of them. Four facts rule out copying their code in:
+- **OpenMontage is AGPL-3.0.** Using it inside the agency is fine. Code copied out of it into something that is distributed or offered to others over a network has to be shared under the AGPL too. five-cuts never copies its code; it only reads it from `vendor/`.
+- **openvid is PolyForm Noncommercial.** Its license does not allow commercial use. Miguel has accepted that.
 
-1. **OpenMontage is AGPL-3.0.** Code copied from it would put this whole kit under AGPL.
-2. **openvid is PolyForm Noncommercial.** It may not be used for commercial work, and a lead magnet for a paid product is commercial work.
-3. **lemo-opuscar uses its own mix of licenses.** Parts of it may not be redistributed.
-4. **Four tools publish no license at all.** With no license, nobody but the author has the right to copy, change or redistribute the code.
+## The tools
 
-So the kit is an orchestrator: one skill, one script, one lock file. The tools that allow it are installed beside the kit at a pinned commit, and each keeps its own license.
-
-## Verdicts
-
-| Tool | Stars | License | Verdict | Reason |
+| Tool | Commit | License | Status | What it is for here |
 |---|---|---|---|---|
-| heygen-com/hyperframes | 95,865 | Apache-2.0 | Use | The render engine most of the others build on. HTML in, the same MP4 out every time. Its hosted Studio app is separate and has a paid plan |
-| kurbaitaev/ghost-editor | 1,115 | MIT | Use | The closest match to "raw take in, reel out". Picks the best take of each line. Needs an Apple silicon Mac and about 4 GB of disk. Its optional B-roll check sends frames to Google |
-| nateherkai/herk-edit-kit | 3,383 | MIT | Use | 15 skills and 406 motion-graphics cards on HyperFrames. Its editing playbook is the best written guide in the set. 460 MB |
-| openfilm/openfilm | 10,325 | MIT | Optional | A timeline you can point at and change by hand. Useful when one cut needs a manual fix |
-| lemomo-ai/lemo-opuscar | 25,494 | Custom | Optional | Film styles for a launch or demo film. Installs as a Claude plugin. Never bundled |
-| OpenMontageInc/OpenMontage | 85,564 | AGPL-3.0 | Not used | Copyleft, large, and it overlaps the three tools marked Use |
-| CristianOlivera1/openvid | 3,062 | PolyForm Noncommercial | Not used | The license bars commercial use |
-| Leonxlnx/earshot | 6,462 | None | Not used | No license published |
-| shreyaskarnik/argo | 252 | None | Not used | No license published |
-| vincentsch/explainroo | 1,584 | None | Not used | No license published |
-| win4r/video-director | 581 | None | Not used | No license published |
+| win4r/video-director | 4ea7a14 | MIT | Wired | `qa_video.py` measures every finished cut; five-cuts writes the verdict to `manifest.json`. Needs numpy and Pillow in `.venv` (`--deps`, about 15 MB) |
+| nateherkai/herk-edit-kit | 10511e5 | MIT, plus a use-permission note | Wired | Nate Herk's editing playbook; its rules are in `docs/EDITING-RULES.md` and set the caption style and pacing |
+| Leonxlnx/earshot | 7a7f7c5 | MIT | Wired | `--sfx earshot` renders one soft paper slide for the seams. Installs with `uv tool install` from GitHub (the PyPI name belongs to another project); about 350 MB. The earshot call is untested until installed |
+| heygen-com/hyperframes | f78cea8 | Apache-2.0 | Installed | Motion-graphic cards and animated captions rendered from HTML, by hand. Dependencies about 800 MB |
+| kurbaitaev/ghost-editor | 68584c7 | MIT | Installed | Picks the best take of each line when a take has several tries; 19 reel styles. Needs an Apple silicon Mac. Its optional B-roll check sends frames to Google |
+| openfilm/openfilm | a097e44 | MIT | Installed | Timeline editor for a hand fix or a music bed, with free CC0 music search |
+| OpenMontageInc/OpenMontage | ba0f204 | AGPL-3.0 | Installed | Reference reading: its talking-head prompts, silence cutter, reframe and visual QA. Its own setup needs Node 24.22.1 or newer (this Mac has 24.15.0) |
+| CristianOlivera1/openvid | 3cf6c8a | PolyForm Noncommercial 1.0.0 | Installed | Browser app for product-demo recordings, by hand. Needs pnpm |
+| shreyaskarnik/argo | 5f71549 | MIT | Installed | Playwright scripts to product-demo videos with a 9:16 export, by hand |
+| lemomo-ai/lemo-opuscar | 439b98a | Mixed: MIT code, CC BY-NC docs, CC BY films | Reference | Code-made film styles; its DIRECTOR.md sound and rhythm rules. Nothing in it edits a talking-head take |
+| vincentsch/explainroo | 5dbd3af | MIT | Reference | Makes faceless explainers from nothing, not edits of a take |
 
-Also seen in the AI LABS video and not used for the same reason (no license published): alchaincyf/huashu-motion, rossark0/rossark-motion-skill, talsiach/take-one, NiazMorshed2007/reanimate.
+## Transcription
 
-## Product demos
+five-cuts transcribes with faster-whisper 1.2.1 (`small.en`, CTranslate2), installed by `bash setup.sh --with transcribe` into `.venv`. It was picked over the others on 2026-12-10:
 
-The tools built for product demos (openvid, argo, explainroo) are all ruled out above. Until one publishes a usable license, demos are made with a screen recording from the iOS Simulator or an Android emulator, cut with this kit, and given captions and motion cards with HyperFrames.
-
-## If an unlicensed tool matters to you
-
-Open an issue on its repository asking the author to add a license. Many authors mean MIT and never added the file.
+| Option | Why not |
+|---|---|
+| mlx-whisper | Pulls a torch environment of about 1.1 to 1.3 GB on a disk that was at its floor |
+| whisper.cpp | A new model download plus Homebrew build tools; faster-whisper reuses the `small.en` model already cached |
+| WhisperX | Torch again, for word alignment faster-whisper already gives |
+| FreeFlow | A dictation app that sends audio to a cloud service. Its one good idea, a custom word list, is in `examples/vocab.txt` |
