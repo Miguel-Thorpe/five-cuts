@@ -9,17 +9,19 @@ Licenses were read from each repository at the pinned commit on 2026-12-10. Migu
 
 ## The tools
 
+Status: **Wired** means five-cuts calls it; **By hand** means `setup.sh` installs it for use outside five-cuts; **Reference** means its rules were read and folded in. On 2026-12-10 none is installed in Miguel's checkout yet: the Mac had 22 GB free, under the 25 GB floor, so `setup.sh` refused. The install itself was tested in a scratch copy (herk-edit-kit and video-director, with `FIVE_CUTS_DISK_FLOOR_GB=5`).
+
 | Tool | Commit | License | Status | What it is for here |
 |---|---|---|---|---|
 | win4r/video-director | 4ea7a14 | MIT | Wired | `qa_video.py` measures every finished cut; five-cuts writes the verdict to `manifest.json`. Needs numpy and Pillow in `.venv` (`--deps`, about 15 MB) |
 | nateherkai/herk-edit-kit | 10511e5 | MIT, plus a use-permission note | Wired | Nate Herk's editing playbook; its rules are in `docs/EDITING-RULES.md` and set the caption style and pacing |
 | Leonxlnx/earshot | 7a7f7c5 | MIT | Wired | `--sfx earshot` renders one soft paper slide for the seams. Installs with `uv tool install` from GitHub (the PyPI name belongs to another project); about 350 MB. The earshot call is untested until installed |
-| heygen-com/hyperframes | f78cea8 | Apache-2.0 | Installed | Motion-graphic cards and animated captions rendered from HTML, by hand. Dependencies about 800 MB |
-| kurbaitaev/ghost-editor | 68584c7 | MIT | Installed | Picks the best take of each line when a take has several tries; 19 reel styles. Needs an Apple silicon Mac. Its optional B-roll check sends frames to Google |
-| openfilm/openfilm | a097e44 | MIT | Installed | Timeline editor for a hand fix or a music bed, with free CC0 music search |
-| OpenMontageInc/OpenMontage | ba0f204 | AGPL-3.0 | Installed | Reference reading: its talking-head prompts, silence cutter, reframe and visual QA. Its own setup needs Node 24.22.1 or newer (this Mac has 24.15.0) |
-| CristianOlivera1/openvid | 3cf6c8a | PolyForm Noncommercial 1.0.0 | Installed | Browser app for product-demo recordings, by hand. Needs pnpm |
-| shreyaskarnik/argo | 5f71549 | MIT | Installed | Playwright scripts to product-demo videos with a 9:16 export, by hand |
+| heygen-com/hyperframes | f78cea8 | Apache-2.0 | By hand | Motion-graphic cards and animated captions rendered from HTML, by hand. Dependencies about 800 MB |
+| kurbaitaev/ghost-editor | 68584c7 | MIT | By hand | Picks the best take of each line when a take has several tries; 19 reel styles. Needs an Apple silicon Mac. Its optional B-roll check sends frames to Google |
+| openfilm/openfilm | a097e44 | MIT | By hand | Timeline editor for a hand fix or a music bed, with free CC0 music search |
+| OpenMontageInc/OpenMontage | ba0f204 | AGPL-3.0 | By hand | Reference reading: its talking-head prompts, silence cutter, reframe and visual QA. Its own setup needs Node 24.22.1 or newer (this Mac has 24.15.0) |
+| CristianOlivera1/openvid | 3cf6c8a | PolyForm Noncommercial 1.0.0 | By hand | Browser app for product-demo recordings, by hand. Needs pnpm |
+| shreyaskarnik/argo | 5f71549 | MIT | By hand | Playwright scripts to product-demo videos with a 9:16 export, by hand |
 | lemomo-ai/lemo-opuscar | 439b98a | Mixed: MIT code, CC BY-NC docs, CC BY films | Reference | Code-made film styles; its DIRECTOR.md sound and rhythm rules. Nothing in it edits a talking-head take |
 | vincentsch/explainroo | 5dbd3af | MIT | Reference | Makes faceless explainers from nothing, not edits of a take |
 
