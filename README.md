@@ -46,6 +46,14 @@ python3 scripts/five_cuts.py --in my-take.mp4 --hooks examples/hooks.example.jso
 
 To use it from Claude Code, copy `skill/` to `~/.claude/skills/five-cuts/`, then paste a video and ask for an edit.
 
+### From your own Claude Code (any Mac)
+
+```bash
+git clone https://github.com/Miguel-Thorpe/five-cuts.git ~/five-cuts && cd ~/five-cuts && bash setup.sh --with transcribe && mkdir -p ~/.claude/skills/five-cuts && cp -R skill/. ~/.claude/skills/five-cuts/
+```
+
+Then open Claude Code in `~/five-cuts`, point it at a video file and say "edit this with five-cuts." It needs ffmpeg (`brew install ffmpeg`), Python 3 and [uv](https://docs.astral.sh/uv/). Nothing leaves the Mac: the transcriber runs locally.
+
 To check your install with a spoken test clip (macOS `say`):
 
 ```bash
@@ -61,11 +69,11 @@ bash examples/make_speech_clip.sh examples/speech-take.mp4 && python3 scripts/fi
 | win4r/video-director | Wired: the quality check on every cut |
 | nateherkai/herk-edit-kit | Wired: its rules are in `docs/EDITING-RULES.md` and the caption style |
 | Leonxlnx/earshot | Wired: `--sfx earshot` |
-| heygen-com/hyperframes | Installed: motion-graphic cards, by hand |
-| kurbaitaev/ghost-editor | Installed: best take of each line, by hand |
-| openfilm/openfilm | Installed: timeline touch-ups and a music bed, by hand |
-| OpenMontageInc/OpenMontage | Installed: reference reading |
-| CristianOlivera1/openvid | Installed: product-demo inserts, by hand |
-| shreyaskarnik/argo | Installed: site or app demo inserts, by hand |
+| heygen-com/hyperframes | By hand: motion-graphic cards, by hand |
+| kurbaitaev/ghost-editor | By hand: best take of each line, by hand |
+| openfilm/openfilm | By hand: timeline touch-ups and a music bed, by hand |
+| OpenMontageInc/OpenMontage | By hand: reference reading |
+| CristianOlivera1/openvid | By hand: product-demo inserts, by hand |
+| shreyaskarnik/argo | By hand: site or app demo inserts, by hand |
 | lemomo-ai/lemo-opuscar | Reference only |
 | vincentsch/explainroo | Reference only |
