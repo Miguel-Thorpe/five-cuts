@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 .venv/
 examples/speech-take.mp4
+build/

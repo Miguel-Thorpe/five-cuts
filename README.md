@@ -2,7 +2,7 @@
 
 Paste one raw talking-head take into Claude Code. Get back five finished vertical cuts, each with a different hook, plus a sheet for testing which hook wins.
 
-Working name. Status on 2026-12-10: version 0.2. Transcription, word-level cuts, captions and cold opens are automatic and run offline. Tested on real iPhone footage with a synthetic voice over it. No real spoken take has gone through it yet; the first is planned for 2026-12-11.
+Working name. Status on 2026-12-11: version 0.3. Transcription, word-level cuts, captions and cold opens are automatic and run offline. New in 0.3: optional gaze correction (`--gaze`), free and on the Mac. Tested on real iPhone footage with a synthetic voice over it. No real spoken take has gone through it yet; the first was recorded on 2026-12-11.
 
 ## What works today
 
@@ -13,6 +13,7 @@ Working name. Status on 2026-12-10: version 0.2. Transcription, word-level cuts,
 | Transcribe | faster-whisper `small.en`, on this Mac, offline and free, with a time for every word. Your own names and terms in `examples/vocab.txt` help it spell them |
 | Cut | By words and by what the audio shows as silent: closes pauses over 0.3 seconds to about 0.2, drops um, uh, er, ah, hmm and mm only where a pause sits on both sides (one that runs into the next word stays, so no word gets clipped), starts within 0.1 seconds of the first word and leaves the last word room to finish. Every cut lands on a frame edge, so the lips stay on the voice. Without a transcript it falls back to silence detection |
 | Frame | Crops to 1080 by 1920 at 30 frames a second |
+| Eye contact | Optional `--gaze` (Mac only, free, nothing leaves the machine): Apple's Vision framework finds both eyes in every frame and pulls small glances (at notes, the prompter, a second screen) back to the lens. Blinks, the natural flicker of the eyes and big deliberate look-aways are left alone. Only the picture changes; the sound and every frame's timing stay. Off by default |
 | Grade | A light lift in contrast and saturation |
 | Level | -14 LUFS, true peak at or under -1.5 dBTP on the finished file |
 | Captions | Automatic: 1 to 3 words, split where a phrase ends, fillers left out, in one dark box, hard swap, wrapped to stay inside the safe zone. `--caption-y` moves them if they touch the mouth or chin |
@@ -30,6 +31,7 @@ The editing rules behind these numbers, from Nate Herk's playbook and the Dec 4 
 ## What does not work yet
 
 - **No real spoken take tested.** The first real recording is the real test.
+- **Gaze correction is tested on a still photo with simulated glances, not on a real take yet.** Watch the eyes in the first corrected cut. "Looking at the lens" is learned from the take itself (where the eyes sit most of the time); if the eyes read a little low through the whole take, `--gaze-lift 0.03` raises the target. It moves the eyes up to about 20 degrees; a bigger look-away is treated as meant.
 - **The quality check and the earshot sound wait on disk space.** `setup.sh` refuses any install that would leave under 25 GB free, and this Mac sat just under that on 2026-12-10. Both skip with one line until installed.
 - **No motion graphics, B-roll or music** in the core. Those come from the tools below, by hand.
 - **No posting or scheduling.** The kit writes the test sheet. You post.
@@ -37,11 +39,17 @@ The editing rules behind these numbers, from Nate Herk's playbook and the Dec 4 
 ## Use it
 
 ```bash
-bash setup.sh --with transcribe
+bash setup.sh --with transcribe --with gaze
 ```
 
 ```bash
 python3 scripts/five_cuts.py --in my-take.mp4 --hooks examples/hooks.example.json --out out/day-1 --series "Day 1 of 180"
+```
+
+Add `--gaze` to pull glances back to the lens. For a horizontal video that does not go through the cutter (a VSL), run the step on its own:
+
+```bash
+.venv/bin/python scripts/gaze.py --in my-vsl.mov --out my-vsl-gaze.mp4
 ```
 
 To use it from Claude Code, copy `skill/` to `~/.claude/skills/five-cuts/`, then paste a video and ask for an edit.

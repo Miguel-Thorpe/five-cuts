@@ -181,6 +181,24 @@ def normalize_clip(src, dst):
          "-af", "loudnorm=I=-14:TP=-2:LRA=11", *ENCODE, "-crf", "14", str(dst)])
 
 
+def gaze_ready(python):
+    """The gaze step runs on a Mac: Apple's Vision finds the eyes, numpy moves them."""
+    return (sys.platform == "darwin" and bool(shutil.which("xcrun")) and python.exists()
+            and subprocess.run([str(python), "-c", "import numpy"], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL).returncode == 0)
+
+
+def fix_gaze(python, src, dst, lift=0.0):
+    """Keep the eyes on the lens (scripts/gaze.py). Picture only: the sound is copied
+    as is and every frame keeps its time, so cuts and captions still line up."""
+    proc = subprocess.run([str(python), str(Path(__file__).with_name("gaze.py")),
+                           "--in", str(src), "--out", str(dst), "--lift", str(lift)],
+                          capture_output=True, text=True)
+    if proc.returncode:
+        sys.exit(f"gaze failed: {proc.stderr.strip()[-600:]}")
+    return json.loads(proc.stdout.strip().splitlines()[-1])
+
+
 def reorder(body, span, dst):
     """Play span [s, e] of the body first, then the body from the top.
     The span must already sit on the body's frame grid (FPS). It is cut to its own file
@@ -624,6 +642,10 @@ def main():
     ap.add_argument("--sfx", default="",
                     help='one soft sound where the picture jumps: "earshot" or a .wav path')
     ap.add_argument("--no-qa", action="store_true", help="skip the video-director check")
+    ap.add_argument("--gaze", action="store_true",
+                    help="pull small glances back to the lens (Mac only, free, on the machine)")
+    ap.add_argument("--gaze-lift", type=float, default=0.0,
+                    help="raise the gaze target this many eye widths (prompter under the lens)")
     args = ap.parse_args()
     if not 0.45 <= args.caption_y <= 0.65:
         sys.exit("--caption-y must sit between 0.45 and 0.65, inside the safe zone")
@@ -649,6 +671,9 @@ def main():
         tmp = Path(tmp)
         transcript = None
         python = ROOT / ".venv/bin/python"
+        if args.gaze and not gaze_ready(python):
+            sys.exit("--gaze needs a Mac with the Xcode command line tools and numpy in .venv: "
+                     "bash setup.sh --with gaze")
         if not args.srt and not args.no_transcribe:
             if not python.exists() or subprocess.run(
                     [str(python), "-c", "import faster_whisper"],
@@ -703,6 +728,12 @@ def main():
                      if args.srt else caption_cues(body_words))
         body = tmp / "body.mp4"
         build_body(src, segments, body, fps)
+        gaze = None
+        if args.gaze:
+            fixed = tmp / "body_gaze.mp4"
+            gaze = fix_gaze(python, body, fixed, args.gaze_lift)
+            body = fixed
+            print(f"gaze: {gaze['moved']} of {gaze['frames']} frames pulled back to the lens")
         body_len = duration(body)
         print(f"raw {total:.1f}s -> body {body_len:.1f}s ({len(segments)} kept spans)")
 
@@ -761,6 +792,10 @@ def main():
                 clip = Path(v["hook_clip"]).expanduser()
                 norm, joined = tmp / f"hookclip_{tag}.mp4", tmp / f"joined_{tag}.mp4"
                 normalize_clip(clip, norm)
+                if args.gaze:
+                    fixed = tmp / f"hookclip_{tag}_gaze.mp4"
+                    fix_gaze(python, norm, fixed, args.gaze_lift)
+                    norm = fixed
                 join(norm, base, joined)
                 base = joined
                 clip_seconds = duration(norm)
@@ -800,6 +835,7 @@ def main():
     (out / "manifest.json").write_text(json.dumps(
         {"source": src.name, "raw_seconds": round(total, 1), "body_seconds": round(body_len, 1),
          "kept_spans": len(segments), "series": args.series, "cut_mode": cut_mode,
+         "gaze": gaze,
          "transcript": {"engine": transcript["engine"], "model": transcript["model"],
                         "word_count": len(transcript["words"]),
                         "seconds_taken": transcript["seconds_taken"]} if transcript else None,

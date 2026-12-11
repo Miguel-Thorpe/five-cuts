@@ -35,3 +35,15 @@ five-cuts transcribes with faster-whisper 1.2.1 (`small.en`, CTranslate2), insta
 | whisper.cpp | A new model download plus Homebrew build tools; faster-whisper reuses the `small.en` model already cached |
 | WhisperX | Torch again, for word alignment faster-whisper already gives |
 | FreeFlow | A dictation app that sends audio to a cloud service. Its one good idea, a custom word list, is in `examples/vocab.txt` |
+
+## Gaze correction
+
+`--gaze` uses no outside tool. Apple's Vision framework, part of macOS, finds the eyes (`scripts/gaze_landmarks.swift`, compiled on the Mac by `bash setup.sh --with gaze` or on first use), and numpy (BSD-3-Clause, already in `.venv` with the transcriber) moves them. It was picked over the open-source options on 2026-12-11:
+
+| Option | Why not |
+|---|---|
+| MediaPipe Face Landmarker | About 250 MB of packages on a disk under its 25 GB floor; Vision is already on every Mac |
+| GazeFix | Built on MediaPipe and OpenCV: the same disk cost |
+| eye-contact-cnn, gaze-correction-cam | On the 2026-12-10 candidate list; not tried once Vision covered the need |
+| Descript Eye Contact, NVIDIA Broadcast | Descript's is a paid-plan feature inside its own editor; NVIDIA's needs an NVIDIA RTX card on Windows |
+

@@ -5,6 +5,7 @@
 #
 #   bash setup.sh                       check only
 #   bash setup.sh --with transcribe     offline transcription (faster-whisper in .venv)
+#   bash setup.sh --with gaze           eyes on the lens (Mac only: Apple Vision + numpy)
 #   bash setup.sh --with video-director --with herk-edit-kit
 #   bash setup.sh --all                 the source of every tool in upstream.lock.json
 #   bash setup.sh --all --deps          plus each tool's own dependencies, where it has a command
@@ -38,6 +39,7 @@ opt node    "needed by HyperFrames, openfilm and argo"
 if [ -x .venv/bin/python ] && .venv/bin/python -c 'import faster_whisper' >/dev/null 2>&1; then echo "ok       faster_whisper (.venv)"; else echo "absent   faster_whisper (run bash setup.sh --with transcribe)"; fi
 if [ -d "$HOME/.cache/huggingface/hub/models--Systran--faster-whisper-small.en/snapshots" ]; then echo "ok       small.en model (HF cache)"; else echo "absent   small.en model (HF cache)"; fi
 opt earshot "sound effects for --sfx: bash setup.sh --with earshot --deps"
+if [ -x build/gaze_landmarks ]; then echo "ok       gaze helper (build/)"; else echo "absent   gaze helper (Mac only: bash setup.sh --with gaze)"; fi
 opt yt-dlp  "pull a reference video you have the right to use"
 for d in vendor/*/; do [ -d "$d.git" ] && echo "vendor   $(basename "$d") at $(git -C "$d" rev-parse --short=12 HEAD)"; done 2>/dev/null || true
 echo "disk     $(( $(free_mb) / 1000 )) GB free (floor $FLOOR_GB GB)"
@@ -73,6 +75,21 @@ for name in "${wanted[@]:-}"; do
       .venv/bin/python -c "from faster_whisper import download_model; download_model('$model')" >/dev/null
     fi
     echo "ok       $model model (offline from now on)"
+    continue
+  fi
+  if [ "$name" = gaze ]; then
+    # Free and on the machine: Apple's Vision framework ships with macOS, numpy is small.
+    [ "$(uname)" = Darwin ] || { echo "skip     gaze runs on a Mac only (Apple Vision)"; continue; }
+    command -v xcrun >/dev/null || { echo "MISSING  xcrun (xcode-select --install)"; exit 1; }
+    if ! [ -x .venv/bin/python ] || ! .venv/bin/python -c 'import numpy' >/dev/null 2>&1; then
+      command -v uv >/dev/null || { echo "MISSING uv"; exit 1; }
+      room_for 60 gaze || continue
+      [ -x .venv/bin/python ] || uv venv --python 3.12 .venv
+      uv pip install --python .venv/bin/python 'numpy>=1.26'
+    fi
+    mkdir -p build
+    xcrun swiftc -O -o build/gaze_landmarks scripts/gaze_landmarks.swift
+    echo "ok       gaze (Vision helper in build/, numpy in .venv)"
     continue
   fi
   row=$(python3 - "$name" <<'EOF'
